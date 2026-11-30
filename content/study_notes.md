@@ -2,7 +2,7 @@
 
 **Course:** CMPT 423 Machine Learning · **Instructor:** Lucas Lehnert · **Term:** Fall 2026 · **University of Saskatchewan** · **Language:** Python
 **Textbooks:** Murphy, *Probabilistic Machine Learning: An Introduction* (MIT Press, 2022; free at probml.github.io/pml-book/book1.html) and Bishop, *Pattern Recognition and Machine Learning* (2006).
-**Covers:** Lectures 02–20 (there is no Lecture 01 in the materials; L19 is the midterm example exercise and reference sheet; L20 introduces support vector machines). New lectures get added in the same format.
+**Covers:** Lectures 02–20 (there is no Lecture 01 in the materials; L19 is the midterm example exercise and reference sheet; L20 covers support vector machines: margin, Lagrangian, dual and kernel trick). New lectures get added in the same format.
 
 ---
 
@@ -162,7 +162,7 @@ Every lecture is one piece of that sentence:
         ↓
   midterm: the whole recipe on a new problem (Normal with mean AND variance) (19)
         ↓
-  widest-margin classifier: SVM, Lagrangian, slack variables C (20)
+  widest-margin classifier: SVM, Lagrangian, slack C, dual and kernels (20)
 ```
 
 The **single most important idea** to carry through the course: *a loss function is a negative log-likelihood.* Squared error is what you get from a Gaussian assumption; binary cross-entropy is what you get from a Bernoulli assumption; softmax cross-entropy comes from a categorical assumption. Once you see that, three "different" models are one recipe: **write down $p(\text{data}\mid\theta)$, take $-\log$, minimize.**
@@ -193,7 +193,7 @@ Page numbers are printed page numbers. "§" is the section number.
 | 17 | Sequence models (RNN, attention, LLM) | §15.2–15.7 p.503–545 | Bishop ch.13 (background) |
 | 18 | Gradient descent | §8.1.3 convexity p.277; §8.2 first-order p.282–289; §8.2.4 momentum p.287; §8.4 SGD p.292–302 | §5.2.4 p.240 |
 | 19 | Midterm example and sheet | §13.2.4.4 heteroskedastic MLP p.433; §2.2 distributions | p.273 heteroscedastic |
-| 20 | Support vector machines | §17.3 SVMs (17.3.1 large margin, 17.3.3 soft margin, 17.3.6 vs logistic, 17.3.8 choosing C); §8.5 Constrained optimization (Lagrange, KKT); Murphy page numbers not checked | §7.1 Maximum margin classifiers p.326; §7.1.1 Overlapping classes p.331; §7.1.2 vs logistic p.336; Appendix E Lagrange multipliers p.707 |
+| 20 | Support vector machines | §17.3 SVMs (17.3.1 large margin, 17.3.2 dual, 17.3.3 soft margin, 17.3.4 kernel trick, Fig. 17.17 two moons, 17.3.6 vs logistic, 17.3.8 choosing C); §8.5 Constrained optimization (Lagrange, KKT); Murphy page numbers not checked | §7.1 Maximum margin classifiers p.326; §7.1.1 Overlapping classes p.331; §7.1.2 vs logistic p.336; Appendix E Lagrange multipliers p.707 |
 
 ---
 
@@ -3617,7 +3617,7 @@ Murphy §2.7 (exponential family), §12.3 (generalized linear models, canonical 
 ---
 ## Lecture 20 — Support Vector Machines: Margin and Constrained Optimization
 
-**About the slides.** One handwritten page (a single long PDF page, no slide numbers). Order: **dot product and projection** → the **margin picture** and the distance to the decision boundary → the **margin $d=2/\|\mathbf w\|$** → the single condition $y_i(\mathbf x_i^\top\mathbf w-b)\ge1$ → the SVM as a **constrained optimization problem** → solving constrained problems with a **Lagrangian** → **slack variables** for data that cannot be separated (the soft margin).
+**About the slides.** One handwritten page (a single very long PDF page, no slide numbers; the version updated on Nov 30 is much longer than the first one). Order: **dot product and projection** → the **margin picture** and the distance to the decision boundary → the **margin $d=2/\|\mathbf w\|$** → the single condition $y_i(\mathbf x_i^\top\mathbf w-b)\ge1$ → the SVM as a **constrained optimization problem** → solving constrained problems with a **Lagrangian** → **slack variables** for data that cannot be separated (the soft margin) → *(new page)* the **general Lagrangian** with $\min_{\mathbf w}\max_{\boldsymbol\lambda}$ → the SVM in Lagrangian form and its **dual objective** (the derivation is marked \"beyond the scope of this course\" on the slide) → the **kernel trick** (RBF kernel, two-moons figure) → other examples (SIFT image features, EEG).
 
 **Big idea in one sentence.** Of all the lines that separate two classes, pick the one with the **widest empty street** around it. A wider street means a smaller $\|\mathbf w\|$, so the SVM is "**minimize $\tfrac12\|\mathbf w\|^2$ while keeping every point on the correct side of its curb**"; when no such line exists, let points cross the curb by a **slack** $\xi_i\ge0$ and charge $C\sum\xi_i$ for it.
 
@@ -3691,7 +3691,7 @@ For $\boldsymbol\theta\in\mathbb R^n$ the gradient of the Lagrangian is the $(n+
 
 *Worked example (equality constraint).* Minimize $f=x_1^2+x_2^2$ subject to $c=x_1+x_2-1=0$. $\mathcal L=x_1^2+x_2^2+\lambda(x_1+x_2-1)$. Conditions: $2x_1+\lambda=0$, $2x_2+\lambda=0$, $x_1+x_2=1$. So $x_1=x_2=\tfrac12$, $\lambda=-1$, $f^*=\tfrac12$ ✓ (the point of the line closest to the origin).
 
-**⚠️ A caveat about the slide.** The slide writes the constraint as $c\ge0$ (an **inequality**) but then solves $c=0$ and says to take the $\arg\min$ over both $\boldsymbol\theta$ and $\lambda$. That is exact for an **equality** constraint (as above). For an **inequality** constraint the standard form is $\mathcal L=f(\boldsymbol\theta)-\lambda c(\boldsymbol\theta)$ with $\lambda\ge0$ (minimize over $\boldsymbol\theta$, maximize over $\lambda$), and the **KKT conditions** say: $\lambda_i\ge0$, and $\lambda_ic_i(\boldsymbol\theta)=0$ (a constraint that is not tight has $\lambda_i=0$). In the SVM this is why only the **support vectors** (tight constraints) get a nonzero multiplier.
+**⚠️ A caveat about this first Lagrangian page.** It writes the constraint as $c\ge0$ (an **inequality**) but then solves $c=0$ and takes the $\arg\min$ over both $\boldsymbol\theta$ and $\lambda$. That is exact for an **equality** constraint (as in the first example). For \"$\ge0$\" constraints the lecture's **later page** gives the correct form, $\mathcal L=f-\sum_i\lambda_ic_i$ with $\lambda_i\ge0$ and $\min_{\mathbf w}\max_{\boldsymbol\lambda}$: see 20.8. KKT ($\lambda_ic_i=0$) is why only the **support vectors** (tight constraints) get a nonzero multiplier.
 
 *Worked example (the SVM with two points).* Points $x=3$ ($y=-1$) and $x=4$ ($y=+1$) in 1-D. Constraints: $4w-b-1\ge0$ and $b-3w-1\ge0$ (from $y_i(x_iw-b)\ge1$). $\mathcal L=\tfrac12w^2-\lambda_1(4w-b-1)-\lambda_2(b-3w-1)$. Stationarity: $\partial_w$: $w-4\lambda_1+3\lambda_2=0$; $\partial_b$: $\lambda_1-\lambda_2=0$. So $\lambda_1=\lambda_2=\lambda$ and $w=\lambda$. With both constraints tight: $4w-b=1$ and $b-3w=1$, adding: $w=2$, $b=7$, so $\lambda_1=\lambda_2=2\ge0$ ✓. The same line as the ten-student street (it is determined by the two nearest points).
 
@@ -3732,19 +3732,112 @@ For $C=1$ check $h=4$ (passed, $y=+1$): $y(hw-b)=4\cdot\tfrac23-3=-\tfrac13$, so
 
 The hinge loss is exactly zero once a point is beyond the margin (so such points never influence the line), while logistic regression keeps a small positive loss and pushes the boundary a little farther from every point.
 
-### 20.8 How Lecture 20 fits the rest of the course
+### 20.8 The general Lagrangian: several constraints, min over $\mathbf w$, max over $\boldsymbol\lambda$ (new page of the slides)
+
+For a problem with **several** constraints,
+$$\min_{\mathbf w}f(\mathbf w)\quad\text{s.t.}\quad c_i(\mathbf w)\ge0,\quad i=1,\dots,D,$$
+the lecture gives each constraint its own multiplier $\lambda_i$ and defines (equation **(B)** on the slide)
+$$\mathcal L(\mathbf w,\boldsymbol\lambda)=f(\mathbf w)-\sum_{i=1}^D\lambda_i\,c_i(\mathbf w),\qquad\boldsymbol\lambda=(\lambda_1,\dots,\lambda_D).$$
+Note the **minus** sign (this is the standard form for "$\ge$" constraints). The problem to solve is
+$$\min_{\mathbf w}\ \max_{\boldsymbol\lambda}\ \mathcal L(\mathbf w,\boldsymbol\lambda).$$
+
+**Why min–max works** (the slide does not write it, but the multipliers must satisfy $\lambda_i\ge0$):
+
+* If $\mathbf w$ **breaks** a constraint ($c_i(\mathbf w)<0$), then $-\lambda_ic_i>0$, and the inner maximization can make $\mathcal L$ as large as it likes by letting $\lambda_i\to\infty$. So $\mathcal L=+\infty$, and the outer minimization will never choose such a $\mathbf w$.
+* If $\mathbf w$ **satisfies** every constraint, then every term $-\lambda_ic_i\le0$, so the best the maximizer can do is $\lambda_i=0$ (or any $\lambda_i$ when $c_i=0$), giving $\mathcal L=f(\mathbf w)$.
+
+So $\min_{\mathbf w}\max_{\boldsymbol\lambda}\mathcal L$ is exactly "minimize $f$ over the points that obey the constraints".
+
+*Worked example.* $\min w^2$ s.t. $c(w)=w-1\ge0$. $\mathcal L=w^2-\lambda(w-1)$. For $w<1$ the inner max is $+\infty$; for $w\ge1$ it is $w^2$. The outer min is at $w=1$, and stationarity $2w-\lambda=0$ gives $\lambda=2\ge0$ ✓.
+
+*Comparison with 20.6.* The first Lagrangian page used $\mathcal L=f+\lambda c$ and $c=0$: fine for an **equality** constraint (there $\lambda$ can have either sign). For "$\ge0$" constraints use this page's form $\mathcal L=f-\sum\lambda_ic_i$ with $\lambda_i\ge0$.
+
+### 20.9 The SVM in Lagrangian form and its dual objective (new page of the slides)
+
+> **Scope note.** On the slide the long derivation below sits in a vertical bar marked "*This derivation is beyond the scope of this course.*" Learn the setup and the **result** (the dual objective, $\mathbf w=\sum\lambda_iy_i\mathbf x_i$, support vectors have $\lambda_i>0$); check with the professor how much of the derivation itself can be asked.
+
+**The "naive" (hard-margin) SVM** is problem **(A)**:
+$$\min_{\mathbf w,b}\tfrac12\|\mathbf w\|_2^2\quad\text{s.t.}\quad y_i(\mathbf x_i^\top\mathbf w-b)-1\ge0\ \ \forall i\in\{1,\dots,D\}.$$
+Write it in the form of (B) with $f(\mathbf w,b)=\tfrac12\|\mathbf w\|^2$ and $c_i(\mathbf w,b)=y_i(\mathbf x_i^\top\mathbf w-b)-1$:
+$$\mathcal L(\mathbf w,b,\boldsymbol\lambda)=\tfrac12\|\mathbf w\|_2^2-\sum_{i=1}^D\lambda_i\big(y_i(\mathbf x_i^\top\mathbf w-b)-1\big).$$
+We solve $\ \mathbf w^*,b^*,\boldsymbol\lambda^*\in\arg\min_{\mathbf w,b}\max_{\boldsymbol\lambda}\mathcal L(\mathbf w,b,\boldsymbol\lambda)$.
+
+**Step 1: fix $\boldsymbol\lambda$, differentiate with respect to $\mathbf w$.** Expand the sum: $\lambda_i(y_i\mathbf x_i^\top\mathbf w-y_ib-1)$. The terms in $b$ and the constants do not depend on $\mathbf w$, and $\nabla_{\mathbf w}\tfrac12\mathbf w^\top\mathbf w=\mathbf w$, $\nabla_{\mathbf w}\lambda_iy_i\mathbf x_i^\top\mathbf w=\lambda_iy_i\mathbf x_i$. So
+$$\nabla_{\mathbf w}\mathcal L=\mathbf w-\sum_{i=1}^D\lambda_iy_i\mathbf x_i=\mathbf 0\ \Rightarrow\ \boxed{\mathbf w=\sum_{i=1}^D\lambda_iy_i\mathbf x_i}\qquad\textbf{(C)}$$
+
+**Step 2: differentiate with respect to $b$.** In $-\lambda_i(y_i\mathbf x_i^\top\mathbf w-y_ib-1)=-\lambda_iy_i\mathbf x_i^\top\mathbf w+\lambda_iy_ib+\lambda_i$ only the middle term contains $b$:
+$$\frac{\partial\mathcal L}{\partial b}=\sum_{i=1}^D\lambda_iy_i=0\qquad\textbf{(D)}$$
+
+**Step 3: substitute (C) and (D) back into $\mathcal L$.**
+$$\mathcal L=\tfrac12\mathbf w^\top\mathbf w-\sum_i\lambda_iy_i\mathbf x_i^\top\mathbf w+b\underbrace{\sum_i\lambda_iy_i}_{=0\text{ by (D)}}+\sum_i\lambda_i.$$
+By (C), $\sum_i\lambda_iy_i\mathbf x_i^\top\mathbf w=\big(\sum_i\lambda_iy_i\mathbf x_i\big)^\top\mathbf w=\mathbf w^\top\mathbf w$, so
+$$\mathcal L=\tfrac12\mathbf w^\top\mathbf w-\mathbf w^\top\mathbf w+\sum_i\lambda_i=-\tfrac12\mathbf w^\top\mathbf w+\sum_i\lambda_i.$$
+Using (C) once more, $\mathbf w^\top\mathbf w=\big(\sum_i\lambda_iy_i\mathbf x_i\big)^\top\big(\sum_j\lambda_jy_j\mathbf x_j\big)=\sum_i\sum_j\lambda_i\lambda_jy_iy_j\,\mathbf x_i^\top\mathbf x_j$. (The slide's side example: $(x_1+x_2)(y_1+y_2)=x_1y_1+x_1y_2+x_2y_1+x_2y_2=\sum_i\sum_jx_iy_j$: a product of two sums is a double sum.)
+
+**The new objective (the dual):**
+$$\boxed{\ \mathcal L(\boldsymbol\lambda)=-\frac12\sum_{i=1}^D\sum_{j=1}^D\lambda_i\lambda_j\,y_iy_j\,\mathbf x_i^\top\mathbf x_j+\sum_{i=1}^D\lambda_i\ }$$
+It depends only on the **dot products $\mathbf x_i^\top\mathbf x_j$ between pairs of data points** (the slide: "dot product or cosine distance between pairs of datapoints"), not on $\mathbf w$ or $b$. To find the SVM, **maximize** it: $\boldsymbol\lambda^*\in\arg\max_{\boldsymbol\lambda}\mathcal L(\boldsymbol\lambda)$. (The slide does not repeat the conditions that come with it: $\lambda_i\ge0$ and (D), $\sum_i\lambda_iy_i=0$.)
+
+**Recovering the SVM from $\boldsymbol\lambda^*$.**
+
+* $\mathbf w^*=\sum_i\lambda_i^*y_i\mathbf x_i$ by (C).
+* Points with $\lambda_i^*>0$ are the **support vectors** (their constraint is tight: $y_i(\mathbf x_i^\top\mathbf w-b)=1$); points with $\lambda_i^*=0$ do not appear in $\mathbf w$ at all.
+* For any support vector, $y_i(\mathbf x_i^\top\mathbf w-b)=1\Rightarrow b=\mathbf x_i^\top\mathbf w-y_i$ (because $y_i=\pm1$).
+
+**Worked example 1 (1-D, two points).** $x_1=3$ ($y_1=-1$), $x_2=4$ ($y_2=+1$). The matrix of $y_iy_jx_ix_j$: $9$, $-12$, $-12$, $16$. So
+$$\mathcal L(\boldsymbol\lambda)=-\tfrac12\big(9\lambda_1^2-24\lambda_1\lambda_2+16\lambda_2^2\big)+\lambda_1+\lambda_2.$$
+(D) says $-\lambda_1+\lambda_2=0$, so $\lambda_1=\lambda_2=\lambda$ and $\mathcal L=-\tfrac12\lambda^2+2\lambda$, maximized at $\lambda=2$ with value $2$. Then $w=\sum\lambda_iy_ix_i=2(-1)(3)+2(+1)(4)=\mathbf2$ and $b=x_2w-y_2=8-1=\mathbf7$ (check with $x_1$: $6-(-1)=7$ ✓). Margin $2/w=1$. The dual value $2$ equals the primal value $\tfrac12w^2=2$ ✓ (the same line as 20.5 and 20.6).
+
+**Worked example 2 (2-D, two points).** $\mathbf x_1=(0,0)$, $y_1=-1$; $\mathbf x_2=(2,0)$, $y_2=+1$. All dot products involving $\mathbf x_1$ are 0 and $\mathbf x_2^\top\mathbf x_2=4$, so $\mathcal L=-\tfrac12\lambda_2^2\cdot4+\lambda_1+\lambda_2$ with $\lambda_1=\lambda_2=\lambda$ by (D): $\mathcal L=-2\lambda^2+2\lambda$, maximized at $\lambda=\tfrac12$ with value $\tfrac12$. $\mathbf w=\tfrac12(+1)(2,0)+\tfrac12(-1)(0,0)=(1,0)$ and $b=\mathbf x_2^\top\mathbf w-y_2=2-1=1$. Boundary $x_1=1$, margin $2/\|\mathbf w\|=2$ = the distance between the two points ✓; dual $\tfrac12$ = primal $\tfrac12\|\mathbf w\|^2$ ✓.
+
+**Worked example 3 (a point that does not matter).** Add a third point $x_3=6$, $y_3=+1$ to example 1. The maximizer is $\boldsymbol\lambda^*=(2,2,0)$: $\lambda_3=0$ because $x_3$ is far from the street ($6\cdot2-7=5>1$, its constraint is not tight), so $\mathbf w$ and $b$ stay $2$ and $7$. Only the support vectors $x=3$ and $x=4$ matter.
+
+### 20.10 The kernel trick (new page of the slides)
+
+Because the dual objective uses the data only through $\mathbf x_i^\top\mathbf x_j$, we can replace that dot product by any **kernel function** $k:(\mathbf x_i,\mathbf x_j)\mapsto s\in\mathbb R$ (a similarity score):
+$$\mathcal L(\boldsymbol\lambda)=-\frac12\sum_{i}\sum_{j}\lambda_i\lambda_j\,y_iy_j\,k(\mathbf x_i,\mathbf x_j)+\sum_i\lambda_i.$$
+This "distorts" the space (the slide's word) so that a linear SVM in the new space is a **non-linear** classifier in the original one. The ordinary dot product $k=\mathbf x_i^\top\mathbf x_j$ gives back the linear SVM.
+
+*Example: the RBF (Gaussian) kernel*
+$$k(\mathbf x_i,\mathbf x_j)=e^{-\gamma\|\mathbf x_i-\mathbf x_j\|_2^2}.$$
+It equals $1$ for identical points and falls toward $0$ with distance: with $\gamma=1$, distance 1 gives $e^{-1}=0.368$ and distance 2 gives $e^{-4}=0.018$. A **large $\gamma$** means only very close points count as similar (a wiggly boundary that can follow individual points); a **small $\gamma$** means wide neighbourhoods (a smooth boundary).
+
+**The slide's figure (Murphy'22, Fig. 17.17, "Two Moons dataset"):** four panels with RBF-kernel SVMs, $\gamma\in\{0.1,5\}$ and $C\in\{0.001,1000\}$.
+
+| panel | what the decision boundary looks like |
+|---|---|
+| $\gamma=0.1$, $C=0.001$ | almost a straight line: too stiff for two interlocking moons (under-fits) |
+| $\gamma=0.1$, $C=1000$ | a smooth S-shaped curve that separates the moons well |
+| $\gamma=5$, $C=0.001$ | a rounded curve that wraps the upper moon |
+| $\gamma=5$, $C=1000$ | the most flexible boundary: it bends to follow individual points (risk of over-fitting) |
+
+So **both $\gamma$ and $C$ control flexibility**: larger $\gamma$ (narrower kernel) and larger $C$ (more expensive slack) give a more complex boundary; choose them by validation (Lecture 10: cross-validation, grid search over $(\gamma,C)$).
+
+*Prediction* (textbook, beyond the slide): $f(\mathbf x)=\sum_i\lambda_i^*y_ik(\mathbf x_i,\mathbf x)-b$, where only the support vectors ($\lambda_i^*>0$) contribute. For the linear kernel this is $\mathbf x^\top\mathbf w-b$ by (C).
+
+### 20.11 Other examples on the slides
+
+* **Image classification with SIFT features** (OpenCV tutorial): each image is turned into SIFT keypoint features, and an SVM can classify on top of such features.
+* **EEG data in a neuroscience project** (brain responses to a spoken syllable and a tone, shown as waveforms and spectrograms): an SVM can be trained to tell the two stimuli apart from the signals.
+
+The message: an SVM needs only fixed-length feature vectors (or just a kernel between examples), so it applies far beyond points in the plane.
+
+### 20.12 How Lecture 20 fits the rest of the course
 
 * **Same recipe, different loss.** A model $\mathbf x^\top\mathbf w-b$, a loss (hinge instead of cross-entropy), and a regularizer ($\|\mathbf w\|^2$, as in ridge) combined as in Lecture 14. The hinge objective is convex, so Lecture 18's convexity argument applies; it is not smooth at $m=1$, but **sub-gradient** steps still work (code below).
 * **Not a probability model.** Unlike Lecture 8 there is no $p(y|\mathbf x)$ here, so there is no maximum-likelihood derivation; the SVM score $\mathbf x^\top\mathbf w-b$ is a distance, not a probability.
-* **New tool: constraints.** Lecture 18 only dealt with unconstrained minimization; the Lagrangian turns a constrained problem into stationarity conditions.
+* **New tools: constraints and the dual.** Lecture 18 only dealt with unconstrained minimization; the Lagrangian turns a constrained problem into stationarity conditions, and for the SVM it yields the dual objective, which depends on the data only through dot products.
+* **From linear to non-linear.** Replacing the dot product by a kernel (20.10) gives curved decision boundaries with no change to the optimization. The kernel width $\gamma$ and $C$ are hyperparameters chosen by validation (Lecture 10).
 
-### 20.9 Summary
+### 20.13 Summary
 
 * The margin is the width of the street: $d=\dfrac{2}{\|\mathbf w\|}$. Decision boundary $\mathbf x^\top\mathbf w=b$, margins $\mathbf x^\top\mathbf w=b\pm1$.
 * Correct and outside the street for every point: $y_i(\mathbf x_i^\top\mathbf w-b)\ge1$.
 * Hard-margin SVM: $\min\tfrac12\|\mathbf w\|^2$ s.t. $y_i(\mathbf x_i^\top\mathbf w-b)\ge1$.
-* Constraints are handled by a Lagrangian ($\nabla\mathcal L=\mathbf 0$ includes $\partial\mathcal L/\partial\lambda=c=0$).
+* Constraints are handled by a Lagrangian. Equality: $\mathcal L=f+\lambda c$, $\nabla\mathcal L=\mathbf0$. Several "$\ge0$" constraints: $\mathcal L=f-\sum_i\lambda_ic_i$ with $\lambda_i\ge0$ and $\min_{\mathbf w}\max_{\boldsymbol\lambda}\mathcal L$.
 * Non-separable data: slack $\xi_i\ge0$, $\min\tfrac12\|\mathbf w\|^2+C\sum\xi_i$; always solvable. $\xi_i$ is the hinge loss at the optimum.
+* Dual of the hard-margin SVM: $\mathbf w=\sum_i\lambda_iy_i\mathbf x_i$ (C), $\sum_i\lambda_iy_i=0$ (D), and $\max_{\boldsymbol\lambda}\ -\frac12\sum_{i,j}\lambda_i\lambda_jy_iy_j\mathbf x_i^\top\mathbf x_j+\sum_i\lambda_i$. Support vectors have $\lambda_i>0$; $b=\mathbf x_i^\top\mathbf w-y_i$ for any of them.
+* Kernel trick: replace $\mathbf x_i^\top\mathbf x_j$ by $k(\mathbf x_i,\mathbf x_j)$, e.g. RBF $e^{-\gamma\|\mathbf x_i-\mathbf x_j\|^2}$.
 
 ```python
 import numpy as np
@@ -3776,6 +3869,19 @@ for C in (0.1, 1):
     print(C, round(w, 2), round(b, 2), b / w, 2 / w, xi.round(2), 0.5 * w * w + C * xi.sum())
 # C=0.1: w 0.5 b 2.5 boundary 5.0 margin 4.0, objective 0.425
 # C=1  : w 0.67 b 3.0 boundary 4.5 margin 3.0, slack 1.33 for h=4 and h=5, objective 2.889
+
+# --- dual of the hard-margin SVM (20.9): three 1-D points x=3 (y=-1), 4 (+1), 6 (+1)
+xs = np.array([3, 4, 6.]); ys = np.array([-1, 1, 1.])
+K = np.outer(xs, xs) * np.outer(ys, ys)                       # y_i y_j x_i x_j
+grid = np.arange(0, 4.01, 0.25)
+best = max((-0.5 * np.array(l) @ K @ np.array(l) + sum(l), l)  # maximize the dual ...
+           for l in ((a, b, c) for a in grid for b in grid for c in grid)
+           if abs(np.dot(l, ys)) < 1e-9)                      # ... subject to sum(lambda*y)=0
+lam = np.array(best[1]); w = np.sum(lam * ys * xs); b = xs[1] * w - ys[1]
+print(best[0], lam, w, b)                                     # 2.0  [2. 2. 0.]  w=2.0  b=7.0
+
+# --- RBF kernel values
+print(np.exp(-1 * 1.0), np.exp(-1 * 4.0))                     # gamma=1: distance 1 -> 0.368, distance 2 -> 0.018
 ```
 
 (In practice a library solver such as `sklearn.svm.SVC(kernel="linear", C=C)` gives the same solution; it uses the opposite sign for $b$.)
@@ -3786,7 +3892,8 @@ for C in (0.1, 1):
 * **§17.3.1 Large margin classifiers.** Murphy writes the classifier as $\mathbf w^\top\mathbf x+b$ and the margin of a point as its distance to the boundary; maximizing the smallest margin gives the same "minimize $\|\mathbf w\|^2$ with $y_i(\mathbf w^\top\mathbf x_i+b)\ge1$" problem as the slide (the $\mp b$ sign is the only notational difference).
 * **§17.3.2 The dual problem.** Using Lagrange multipliers $\alpha_i\ge0$, the problem becomes a maximization over $\boldsymbol\alpha$ with $\sum_i\alpha_iy_i=0$; $\mathbf w=\sum_i\alpha_iy_i\mathbf x_i$ and only the support vectors (those with $\alpha_i>0$) enter.
 * **§17.3.3 Soft margin classifiers.** Slack variables $\xi_i\ge0$ and the penalty $C\sum\xi_i$, as on the slide's last page; the hinge-loss form $\sum\max(0,1-y_if(\mathbf x_i))$ and the interpretation of $C$ as the inverse of a regularizer.
-* **§17.3.6 Connection with logistic regression** and **§17.3.8 How to choose the regularizer $C$** (cross-validation): matches 20.7–20.8.
+* **§17.3.4 The kernel trick** and **Figure 17.17** (the two-moons figure on the slide, RBF kernel with $\gamma\in\{0.1,5\}$, $C\in\{0.001,1000\}$): 20.10. The dual problem of §17.3.2 is 20.9.
+* **§17.3.6 Connection with logistic regression** and **§17.3.8 How to choose the regularizer $C$** (cross-validation): matches 20.7 and 20.12.
 * **§8.5.1 Lagrange multipliers** and **§8.5.2 KKT conditions**: the stationary-point recipe of 20.6 and the inequality version (multipliers $\ge0$, complementary slackness).
 * *(Murphy page numbers were not checked against the book; use the section numbers.)*
 
@@ -3810,8 +3917,18 @@ for C in (0.1, 1):
 
 **(f) Effect of $C$ on the street width.** Larger $C$ penalizes slack more, so the street narrows (see the table in 20.7: width 4.0 for $C=0.1$, 3.0 for $C\ge0.5$ here).
 
+**(g) Write the dual for $x_1=3$ ($y=-1$), $x_2=4$ ($y=+1$) and solve it.** $\mathcal L=-\frac12(9\lambda_1^2-24\lambda_1\lambda_2+16\lambda_2^2)+\lambda_1+\lambda_2$; (D) gives $\lambda_1=\lambda_2=\lambda$, so $\mathcal L=-\frac12\lambda^2+2\lambda$, $\lambda=2$; $w=2$, $b=7$.
+
+**(h) In (g), which constraint conditions hold at the solution?** $\lambda_i=2\ge0$ and $\sum\lambda_iy_i=-2+2=0$ ✓; both constraints are tight ($4\cdot2-7=1$ and $-(3\cdot2-7)=1$).
+
+**(i) Why can the min–max in (B) not choose a $\mathbf w$ that breaks a constraint?** If $c_i(\mathbf w)<0$ then $-\lambda_ic_i>0$ grows without bound as $\lambda_i\to\infty$, so the inner maximum is $+\infty$ and that $\mathbf w$ is never the minimizer.
+
+**(j) What does a kernel change in the dual?** Only $\mathbf x_i^\top\mathbf x_j$ becomes $k(\mathbf x_i,\mathbf x_j)$; the constraints and the optimization are the same, but the decision boundary becomes non-linear in $\mathbf x$.
+
+**(k) Two-moons figure: which settings give the stiffest and the most flexible boundary?** Stiffest: $\gamma=0.1$, $C=0.001$ (nearly a line). Most flexible: $\gamma=5$, $C=1000$ (follows individual points; over-fitting risk).
+
 #### ➕ Textbook extra
-* **The dual and the kernel trick** (Murphy §17.3.2 and §17.3.4, Bishop §7.1): maximize $\sum_i\lambda_i-\tfrac12\sum_{i,j}\lambda_i\lambda_jy_iy_j\mathbf x_i^\top\mathbf x_j$ subject to $\lambda_i\ge0$, $\sum_i\lambda_iy_i=0$; then $\mathbf w=\sum_i\lambda_iy_i\mathbf x_i$. For the two-point example of 20.6, $\lambda_1=\lambda_2=2$, $\mathbf w=2\cdot4-2\cdot3=2$ ✓, and the dual value $4-\tfrac12(64+36-96)=2$ equals the primal $\tfrac12w^2=2$ ✓. Because the data enter only through dot products, they can be replaced by a kernel $k(\mathbf x_i,\mathbf x_j)$ to get non-linear boundaries (beyond this lecture).
+* **The dual and the kernel trick** are now worked out in 20.9–20.10 (Murphy §17.3.2 and §17.3.4, Bishop §7.1). Beyond the lecture: other popular kernels (polynomial, string kernels; Murphy §17.1) and how to check that a function is a valid (Mercer) kernel.
 * **SVMs for regression** (Murphy §17.3.10, Bishop §7.1.4 p.339): the $\varepsilon$-insensitive loss. **Multi-class SVMs** (Murphy §17.3.7, Bishop §7.1.3 p.338). **Relevance vector machines** (Bishop §7.2 p.345) as a probabilistic, sparser alternative.
 
 #### ✅ Key takeaways
@@ -3821,6 +3938,9 @@ for C in (0.1, 1):
 * **Lagrangian:** $\mathcal L=f+\lambda c$; set $\nabla_{\boldsymbol\theta}\mathcal L=\mathbf 0$ and $\partial\mathcal L/\partial\lambda=c=0$ (equality case). Inequalities: $\mathcal L=f-\lambda c$ with $\lambda\ge0$ and KKT.
 * **Soft-margin SVM:** $\min\tfrac12\|\mathbf w\|^2+C\sum\xi_i$ s.t. $y_i(\mathbf x_i^\top\mathbf w-b)\ge1-\xi_i$, $\xi_i\ge0$; always solvable; $\xi_i=\max(0,1-y_i(\mathbf x_i^\top\mathbf w-b))$ (hinge loss); $\xi_i>1$ means misclassified.
 * **$C$:** large = narrow street, few violations (variance); small = wide street, more violations (bias).
+* **General Lagrangian:** for $c_i\ge0$, $\mathcal L=f-\sum_i\lambda_ic_i$, $\lambda_i\ge0$, solve $\min_{\mathbf w}\max_{\boldsymbol\lambda}\mathcal L$ (breaking a constraint makes the inner max $+\infty$).
+* **Dual SVM:** $\mathbf w=\sum_i\lambda_iy_i\mathbf x_i$, $\sum_i\lambda_iy_i=0$, maximize $-\frac12\sum_{i,j}\lambda_i\lambda_jy_iy_j\mathbf x_i^\top\mathbf x_j+\sum_i\lambda_i$; support vectors have $\lambda_i>0$ (the slide marks this derivation as beyond the scope; know the result).
+* **Kernel trick:** replace $\mathbf x_i^\top\mathbf x_j$ by $k(\mathbf x_i,\mathbf x_j)$, e.g. RBF $e^{-\gamma\|\mathbf x_i-\mathbf x_j\|^2}$; $\gamma$ and $C$ set the flexibility.
 
 ---
 ## Part D. Glossary
@@ -3972,6 +4092,10 @@ Entries are alphabetical; the lecture where the idea appears is in brackets.
 * **slack variable $\xi_i$**: how far point $i$ may violate its margin; $\xi_i>1$ means misclassified (L20)
 * **soft margin / $C$**: $\min\frac12\|\mathbf w\|^2+C\sum\xi_i$; large $C$ gives a narrow street, small $C$ a wide one (L20)
 * **hinge loss**: $\max(0,1-y(\mathbf x^\top\mathbf w-b))$; zero beyond the margin (L20)
+* **dual problem / dual objective**: for the hard-margin SVM, $\max_{\boldsymbol\lambda}-\frac12\sum_{i,j}\lambda_i\lambda_jy_iy_j\mathbf x_i^\top\mathbf x_j+\sum_i\lambda_i$; the data enter only through dot products (L20)
+* **min–max (saddle point)**: $\min_{\mathbf w}\max_{\boldsymbol\lambda}\mathcal L(\mathbf w,\boldsymbol\lambda)$ with $\mathcal L=f-\sum_i\lambda_ic_i$; breaking a constraint makes the inner max $+\infty$ (L20)
+* **kernel function / kernel trick**: $k(\mathbf x_i,\mathbf x_j)\in\mathbb R$ replaces $\mathbf x_i^\top\mathbf x_j$ in the dual to get non-linear boundaries (L20)
+* **RBF (Gaussian) kernel**: $k=e^{-\gamma\|\mathbf x_i-\mathbf x_j\|^2}$; large $\gamma$ gives a wiggly boundary, small $\gamma$ a smooth one (L20)
 
 
 ## Part E. Formula sheet
@@ -4044,6 +4168,11 @@ Entries are alphabetical; the lecture where the idea appears is in brackets.
 * Soft margin: $\min\frac12\|\mathbf w\|^2+C\sum\xi_i$ s.t. $y_i(\mathbf x_i^\top\mathbf w-b)\ge1-\xi_i$, $\xi_i\ge0$; $\xi_i=\max(0,1-y_i(\mathbf x_i^\top\mathbf w-b))$.
 * Lagrangian (equality): $\mathcal L=f+\lambda c$, $\nabla_{\boldsymbol\theta}\mathcal L=\mathbf0$, $\partial\mathcal L/\partial\lambda=c=0$. Inequality $c\ge0$: $\mathcal L=f-\lambda c$, $\lambda\ge0$, $\lambda c=0$.
 * Running example: nine students (drop $h=5$) separable by $w=2$, $b=7$, margin 1; all ten: $C=1$ gives $w=\frac23$, $b=3$, boundary $h=4.5$, margin 3, objective 2.889.
+* General Lagrangian for $c_i\ge0$: $\mathcal L=f-\sum_i\lambda_ic_i$, $\lambda_i\ge0$, solve $\min_{\mathbf w}\max_{\boldsymbol\lambda}\mathcal L$.
+* SVM Lagrangian: $\mathcal L=\frac12\|\mathbf w\|^2-\sum_i\lambda_i\big(y_i(\mathbf x_i^\top\mathbf w-b)-1\big)$; $\nabla_{\mathbf w}\mathcal L=\mathbf0\Rightarrow\mathbf w=\sum_i\lambda_iy_i\mathbf x_i$ (C); $\partial\mathcal L/\partial b=0\Rightarrow\sum_i\lambda_iy_i=0$ (D).
+* Dual: $\mathcal L(\boldsymbol\lambda)=-\frac12\sum_{i,j}\lambda_i\lambda_jy_iy_j\mathbf x_i^\top\mathbf x_j+\sum_i\lambda_i$, maximize over $\boldsymbol\lambda$ ($\lambda_i\ge0$, (D)). Support vectors: $\lambda_i>0$; $b=\mathbf x_i^\top\mathbf w-y_i$.
+* Kernel: $k(\mathbf x_i,\mathbf x_j)$ in place of $\mathbf x_i^\top\mathbf x_j$; RBF $k=e^{-\gamma\|\mathbf x_i-\mathbf x_j\|^2}$.
+* Dual examples: $x=3\,(-1),\,4\,(+1)$: $\lambda=(2,2)$, $w=2$, $b=7$; $(0,0)\,(-1),\,(2,0)\,(+1)$: $\lambda=(\frac12,\frac12)$, $\mathbf w=(1,0)$, $b=1$.
 
 ### E.9 Running-example numbers (to sanity-check your code)
 | Quantity | Value |
@@ -4313,15 +4442,18 @@ Every item below was checked against the file itself (slides re-viewed as images
 | 29 | L18 slide 7 | Function stays "underneath (or above)" a line | For convex functions the chord lies above the curve | T |
 | 30 | L19 midterm example | Loss $\sum\frac{r^2}{2\exp(\theta_2^\top\phi)}$, and $\sigma^2$ called "std. dev." | Keep $\frac12\theta_2^\top\phi$ (from $\log\sigma$); $\sigma^2$ is the variance | E |
 | 31 | L20 margin page | "$\mathbf x_i^\top\mathbf w$ quantifies the distance to the decision boundary" | Only proportional to it; the signed distance is $(\mathbf x^\top\mathbf w-b)/\|\mathbf w\|$ | M |
-| 32 | L20 Lagrangian | Constraint $c\ge0$, $\mathcal L=f+\lambda c$, $\arg\min$ over $(\boldsymbol\theta,\lambda)$, then solves $c=0$ | Exact only for an equality constraint. For $c\ge0$ use $\mathcal L=f-\lambda c$, $\lambda\ge0$ (min over $\boldsymbol\theta$, max over $\lambda$) and KKT ($\lambda c=0$) | M |
+| 32 | L20 first Lagrangian page | Constraint $c\ge0$, $\mathcal L=f+\lambda c$, $\arg\min$ over $(\boldsymbol\theta,\lambda)$, then solves $c=0$ | Exact only for an equality constraint. For \"$\ge0$\" constraints the lecture's later page gives $\mathcal L=f-\sum\lambda_ic_i$ with $\min_{\mathbf w}\max_{\boldsymbol\lambda}$; $\lambda_i\ge0$ and KKT ($\lambda_ic_i=0$) are needed | M |
 | 33 | L20 gradient of the Lagrangian | Vector entries written $\partial f/\partial\theta_i$ and $\partial f/\partial\lambda$ | Should be $\partial\mathcal L/\partial\theta_i$ and $\partial\mathcal L/\partial\lambda$ | T |
 | 34 | L20 soft-margin page | $C$ appears without a definition; "we can always find some solution" | $C>0$ is the price of slack; a solution always exists because $\xi_i$ can be as large as needed | M |
+| 35 | L20 min–max page | $\min_{\mathbf w}\max_{\boldsymbol\lambda}\mathcal L$ with no condition on $\boldsymbol\lambda$ | Needs $\lambda_i\ge0$ (otherwise a satisfied constraint could make the max $+\infty$) | M |
+| 36 | L20 dual objective | $\boldsymbol\lambda^*\in\arg\max\mathcal L(\boldsymbol\lambda)$ with no constraints listed | Also needs $\lambda_i\ge0$ and $\sum_i\lambda_iy_i=0$ (equation (D)) | M |
 
 ### G.3 Things that are *not* errors but easy to misread
 * Murphy writes the RSS with a factor $\frac12$ and no $1/D$; the slides use $\frac1D$. Same minimizer.
 * Murphy's printed page numbers differ from the PDF page by 30; Bishop's printed numbers differ from the PDF index by 19.
 * Slides state $p(y|x)$ with $\sigma=1$; Murphy keeps $\sigma^2$ free. The weights do not depend on it, only $\hat\sigma^2=\text{MSE}$ does.
 * There is **no Lecture 01** in the uploaded materials (numbering starts at 02).
+* Lecture 20 was updated on Nov 30: the derivation of the SVM dual is inside a bar that the slide itself marks "*This derivation is beyond the scope of this course*". The notes include it (20.9) but flag it; know the result, and confirm with the professor what may be asked.
 * Lecture 15 slide numbers (printed in the corner) differ from PDF page numbers by up to 5 (the PDF has 34 pages, the slides run to 39); the notes use the printed slide numbers.
 * Lecture 14's $p=0.5$ and $p=4$ contour plots are not used for learning: for $p<1$ the penalty is not convex (not a norm), and $p=1$ is the smallest $p$ that keeps the problem convex.
 * Lecture 14's "$\lambda$" depends on how the loss is scaled (MSE vs RSS vs $\frac12$RSS): the shapes of the paths are the same but the numeric $\lambda$ values differ by factors of $N$ and 2. The notes state which form each number uses.

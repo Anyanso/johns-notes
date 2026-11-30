@@ -2,7 +2,7 @@
 
 **Course:** CMPT 423 Machine Learning · **Instructor:** Lucas Lehnert · **Term:** Fall 2026 · **University of Saskatchewan** · **Language:** Python
 **Textbooks:** Murphy, *Probabilistic Machine Learning: An Introduction* (2022) and Bishop, *Pattern Recognition and Machine Learning* (2006).
-**Covers:** Lectures 02 to 20 (there is no Lecture 01). New lectures are added as they are posted.
+**Covers:** Lectures 02 to 20 (there is no Lecture 01). Lecture 20 was updated on Nov 30 with the dual and kernel parts. New lectures are added as they are posted.
 
 ---
 
@@ -3165,7 +3165,7 @@ Then set **all** the slopes to zero: the slopes with respect to $\boldsymbol\the
 
 *Example.* Minimize $x_1^2+x_2^2$ with $x_1+x_2=1$. $\mathcal L=x_1^2+x_2^2+\lambda(x_1+x_2-1)$. Slopes: $2x_1+\lambda=0$, $2x_2+\lambda=0$, $x_1+x_2=1$. So $x_1=x_2=\frac12$ and $\lambda=-1$. The closest point of the line to the origin ✓.
 
-**⚠️ One caveat.** The slide writes the rule as $c\ge0$ (an "at least" rule), but then solves $c=0$. That is right when the rule must hold with equality. For an "at least" rule the textbook form is $\mathcal L=f-\lambda c$ with $\lambda\ge0$, and a rule that is not tight gets $\lambda=0$ (the **KKT conditions**). That is why, in the SVM, only the support vectors matter.
+**⚠️ One caveat.** This first page writes the rule as $c\ge0$ (an \"at least\" rule) but then solves $c=0$. That is right when the rule must hold with equality. For \"at least\" rules the lecture's **later page** gives the correct form (20.8): $\mathcal L=f-\sum_i\lambda_ic_i$ with $\lambda_i\ge0$, solved as min over $\mathbf w$ of max over $\boldsymbol\lambda$. A rule that is not tight gets $\lambda=0$ (the **KKT conditions**), which is why only the support vectors matter.
 
 *Two-point SVM.* Failed student at $h=3$ ($y=-1$) and passed at $h=4$ ($y=+1$). Rules: $4w-b\ge1$ and $b-3w\ge1$. The solution has both tight: add them to get $w=2$, then $b=7$. The multipliers are $\lambda_1=\lambda_2=2\ge0$.
 
@@ -3206,19 +3206,95 @@ For $C=1$, the passed student with $h=4$ has score $4\cdot\frac23-3=-\frac13$, s
 
 Hinge loss is **exactly zero** once a point is safely outside the road, so such points are ignored completely. Logistic regression keeps a small loss for them.
 
-### 20.8 How this fits the rest of the course
+### 20.8 Many rules at once: the Lagrangian with "min–max" (new page of the slides)
+
+With many rules $c_i(\mathbf w)\ge0$, give **each rule its own knob** $\lambda_i$ (a Lagrange multiplier) and build (equation **(B)** on the slide)
+$$\mathcal L(\mathbf w,\boldsymbol\lambda)=f(\mathbf w)-\sum_{i=1}^D\lambda_i\,c_i(\mathbf w).$$
+Note the **minus** sign. The problem becomes "**min over $\mathbf w$ of (max over $\boldsymbol\lambda$ of $\mathcal L$)**".
+
+**Why this works.** Think of the $\lambda_i$ as a referee that is only allowed to use $\lambda_i\ge0$ (the slide does not write this, but it is needed):
+
+* If you **break** rule $i$ ($c_i<0$), the referee turns $\lambda_i$ up and $\mathcal L$ becomes huge. So the minimizer never breaks a rule.
+* If you **obey** all rules, the best the referee can do is switch the knobs off, and $\mathcal L$ is just $f$.
+
+So min–max is the same as "minimize $f$ while obeying every rule".
+
+*Example.* Minimize $w^2$ with the rule $w-1\ge0$. $\mathcal L=w^2-\lambda(w-1)$. Setting the slope to zero, $2w-\lambda=0$, and the rule is tight at $w=1$, so $\lambda=2\ge0$ ✓.
+
+(The first Lagrangian page of the lecture, $\mathcal L=f+\lambda c$ with $c=0$, is the version for an **equality** rule. For "at least" rules use this page's form.)
+
+### 20.9 The SVM written with a Lagrangian, and its "dual" (new page of the slides)
+
+> **Scope note.** On the slide, the long derivation is inside a bar marked "*This derivation is beyond the scope of this course.*" Learn the **result**, and ask the professor how much of the derivation can be asked.
+
+**The plain SVM** is problem **(A)**: minimize $\frac12\|\mathbf w\|^2$ with the rules $y_i(\mathbf x_i^\top\mathbf w-b)-1\ge0$. In the form of (B):
+$$\mathcal L(\mathbf w,b,\boldsymbol\lambda)=\tfrac12\|\mathbf w\|^2-\sum_i\lambda_i\big(y_i(\mathbf x_i^\top\mathbf w-b)-1\big).$$
+
+**Step 1: slope with respect to $\mathbf w$ is zero.** Only $\frac12\mathbf w^\top\mathbf w$ (slope $\mathbf w$) and $\lambda_iy_i\mathbf x_i^\top\mathbf w$ (slope $\lambda_iy_i\mathbf x_i$) contain $\mathbf w$, so
+$$\mathbf w=\sum_i\lambda_iy_i\mathbf x_i\qquad\textbf{(C)}$$
+"The road's arrow $\mathbf w$ is a weighted sum of the data points."
+
+**Step 2: slope with respect to $b$ is zero.** Only the term $\lambda_iy_ib$ contains $b$, so
+$$\sum_i\lambda_iy_i=0\qquad\textbf{(D)}$$
+
+**Step 3: put (C) and (D) back into $\mathcal L$.** The $b$ term disappears by (D), and $\sum_i\lambda_iy_i\mathbf x_i^\top\mathbf w=\mathbf w^\top\mathbf w$ by (C), so $\mathcal L=\frac12\mathbf w^\top\mathbf w-\mathbf w^\top\mathbf w+\sum_i\lambda_i=-\frac12\mathbf w^\top\mathbf w+\sum_i\lambda_i$. Writing $\mathbf w^\top\mathbf w$ as a product of two sums with (C) turns it into a double sum:
+$$\boxed{\ \mathcal L(\boldsymbol\lambda)=-\frac12\sum_i\sum_j\lambda_i\lambda_j\,y_iy_j\,\mathbf x_i^\top\mathbf x_j+\sum_i\lambda_i\ }$$
+(The slide's side example: $(x_1+x_2)(y_1+y_2)=\sum_i\sum_jx_iy_j$.) Now only the **dot products between pairs of data points** appear. To find the SVM, **maximize** this over $\boldsymbol\lambda$ (with $\lambda_i\ge0$ and $\sum_i\lambda_iy_i=0$, which the slide leaves unwritten).
+
+**Getting the road back.**
+
+* $\mathbf w=\sum_i\lambda_iy_i\mathbf x_i$.
+* Points with $\lambda_i>0$ are the **support vectors**; points with $\lambda_i=0$ do not matter at all.
+* From any support vector: $b=\mathbf x_i^\top\mathbf w-y_i$.
+
+**Example 1: two students (1-D).** $x_1=3$ ($y=-1$), $x_2=4$ ($y=+1$). The dual is $-\frac12(9\lambda_1^2-24\lambda_1\lambda_2+16\lambda_2^2)+\lambda_1+\lambda_2$. Rule (D) gives $\lambda_1=\lambda_2=\lambda$, so it becomes $-\frac12\lambda^2+2\lambda$, which is largest at $\lambda=2$ (value 2). Then $w=2(-1)(3)+2(+1)(4)=2$ and $b=4\cdot2-1=7$. The same road as before ✓, and the dual value 2 equals $\frac12w^2=2$.
+
+**Example 2: two points in the plane.** $\mathbf x_1=(0,0)$ ($y=-1$), $\mathbf x_2=(2,0)$ ($y=+1$). Dual: $-2\lambda^2+2\lambda$, largest at $\lambda=\frac12$. $\mathbf w=\frac12(2,0)=(1,0)$, $b=2-1=1$: the middle line is $x_1=1$, and the road is 2 wide ✓.
+
+**Example 3: a point that does not matter.** Add a student with $x_3=6$ ($y=+1$). The best $\boldsymbol\lambda$ is $(2,2,0)$: the new point sits far from the road (score $6\cdot2-7=5>1$), so $\lambda_3=0$ and nothing changes.
+
+### 20.10 The kernel trick (new page of the slides)
+
+Since the dual only needs $\mathbf x_i^\top\mathbf x_j$, swap it for any **similarity score** $k(\mathbf x_i,\mathbf x_j)$, called a **kernel**:
+$$\mathcal L(\boldsymbol\lambda)=-\frac12\sum_i\sum_j\lambda_i\lambda_j\,y_iy_j\,k(\mathbf x_i,\mathbf x_j)+\sum_i\lambda_i.$$
+This "bends" the space, so the road is straight in the new space but **curved** in the original. The plain dot product gives the ordinary SVM back.
+
+**The RBF kernel:** $k(\mathbf x_i,\mathbf x_j)=e^{-\gamma\|\mathbf x_i-\mathbf x_j\|^2}$. It is 1 for identical points and shrinks with distance: with $\gamma=1$, distance 1 gives $0.368$ and distance 2 gives $0.018$. **Big $\gamma$** means only very close points count as similar (a wiggly boundary); **small $\gamma$** means wide neighbourhoods (a smooth one).
+
+**The two-moons figure** (Murphy'22, Fig. 17.17), four RBF-kernel SVMs with $\gamma\in\{0.1,5\}$ and $C\in\{0.001,1000\}$:
+
+| panel | boundary |
+|---|---|
+| $\gamma=0.1$, $C=0.001$ | almost a straight line (too stiff) |
+| $\gamma=0.1$, $C=1000$ | a smooth S-curve that separates the moons |
+| $\gamma=5$, $C=0.001$ | a rounded curve around the upper moon |
+| $\gamma=5$, $C=1000$ | the most flexible: it bends around single points (can over-fit) |
+
+Bigger $\gamma$ and bigger $C$ both give a more flexible boundary. Choose them with cross-validation (Lecture 10).
+
+### 20.11 Other examples on the slides
+
+* **Image classification with SIFT features:** each image becomes a set of SIFT keypoint features, and an SVM classifies on top of them.
+* **EEG data** (brain responses to a spoken syllable and a tone, drawn as waveforms and spectrograms): an SVM can learn to tell the two apart.
+
+An SVM only needs a feature vector (or a kernel between examples) for each item, so it works far beyond points on a page.
+
+### 20.12 How this fits the rest of the course
 
 * It is the **same recipe** as before: a model, a loss (hinge instead of cross-entropy) and a penalty on big weights ($\|\mathbf w\|^2$, as in ridge).
 * It gives **no probability**. The score is a distance, not $p(y|\mathbf x)$, so there is no maximum-likelihood derivation here.
-* The new idea is **constraints**: the Lagrangian handles rules that the answer must obey.
+* The new ideas are **constraints** (the Lagrangian handles rules that the answer must obey) and the **dual**, which uses the data only through dot products.
+* Swapping the dot product for a **kernel** bends the road, so the classifier can be curved.
 
-### 20.9 Summary
+### 20.13 Summary
 
 * Road width $d=2/\|\mathbf w\|$; middle line $\mathbf x^\top\mathbf w=b$, edges $\mathbf x^\top\mathbf w=b\pm1$.
 * Every point correct and outside the road: $y_i(\mathbf x_i^\top\mathbf w-b)\ge1$.
 * Hard-margin SVM: minimize $\frac12\|\mathbf w\|^2$ under that rule. Support vectors are the points on the edges.
-* Rules are handled by a Lagrangian: set all slopes, including the one for $\lambda$, to zero.
+* Rules are handled by a Lagrangian: equality rule $\mathcal L=f+\lambda c$ (all slopes zero); several "at least" rules $\mathcal L=f-\sum\lambda_ic_i$, $\lambda_i\ge0$, min over $\mathbf w$ of max over $\boldsymbol\lambda$.
 * Overlapping data: slack $\xi_i$, minimize $\frac12\|\mathbf w\|^2+C\sum\xi_i$; always solvable; $\xi_i>1$ means misclassified.
+* Dual: $\mathbf w=\sum_i\lambda_iy_i\mathbf x_i$, $\sum_i\lambda_iy_i=0$, maximize $-\frac12\sum_{i,j}\lambda_i\lambda_jy_iy_j\mathbf x_i^\top\mathbf x_j+\sum_i\lambda_i$. Support vectors have $\lambda_i>0$; $b=\mathbf x_i^\top\mathbf w-y_i$.
+* Kernel: replace $\mathbf x_i^\top\mathbf x_j$ by $k(\mathbf x_i,\mathbf x_j)$, e.g. RBF $e^{-\gamma\|\mathbf x_i-\mathbf x_j\|^2}$.
 
 #### 🧪 Check yourself
 
@@ -3238,7 +3314,8 @@ Hinge loss is **exactly zero** once a point is safely outside the road, so such 
 * **§17.3.1 Large margin classifiers.** Murphy writes the classifier as $\mathbf w^\top\mathbf x+b$ and the margin of a point as its distance to the boundary; maximizing the smallest margin gives the same "minimize $\|\mathbf w\|^2$ with $y_i(\mathbf w^\top\mathbf x_i+b)\ge1$" problem as the slide (the $\mp b$ sign is the only notational difference).
 * **§17.3.2 The dual problem.** Using Lagrange multipliers $\alpha_i\ge0$, the problem becomes a maximization over $\boldsymbol\alpha$ with $\sum_i\alpha_iy_i=0$; $\mathbf w=\sum_i\alpha_iy_i\mathbf x_i$ and only the support vectors (those with $\alpha_i>0$) enter.
 * **§17.3.3 Soft margin classifiers.** Slack variables $\xi_i\ge0$ and the penalty $C\sum\xi_i$, as on the slide's last page; the hinge-loss form $\sum\max(0,1-y_if(\mathbf x_i))$ and the interpretation of $C$ as the inverse of a regularizer.
-* **§17.3.6 Connection with logistic regression** and **§17.3.8 How to choose the regularizer $C$** (cross-validation): matches 20.7–20.8.
+* **§17.3.4 The kernel trick** and **Figure 17.17** (the two-moons figure on the slide, RBF kernel with $\gamma\in\{0.1,5\}$, $C\in\{0.001,1000\}$): 20.10. The dual problem of §17.3.2 is 20.9.
+* **§17.3.6 Connection with logistic regression** and **§17.3.8 How to choose the regularizer $C$** (cross-validation): matches 20.7 and 20.12.
 * **§8.5.1 Lagrange multipliers** and **§8.5.2 KKT conditions**: the stationary-point recipe of 20.6 and the inequality version (multipliers $\ge0$, complementary slackness).
 * *(Murphy page numbers were not checked against the book; use the section numbers.)*
 
@@ -3263,7 +3340,7 @@ Hinge loss is **exactly zero** once a point is safely outside the road, so such 
 **(f) Effect of $C$ on the street width.** Larger $C$ penalizes slack more, so the street narrows (see the table in 20.7: width 4.0 for $C=0.1$, 3.0 for $C\ge0.5$ here).
 
 #### ➕ Textbook extra
-* **The dual and the kernel trick** (Murphy §17.3.2 and §17.3.4, Bishop §7.1): maximize $\sum_i\lambda_i-\tfrac12\sum_{i,j}\lambda_i\lambda_jy_iy_j\mathbf x_i^\top\mathbf x_j$ subject to $\lambda_i\ge0$, $\sum_i\lambda_iy_i=0$; then $\mathbf w=\sum_i\lambda_iy_i\mathbf x_i$. For the two-point example of 20.6, $\lambda_1=\lambda_2=2$, $\mathbf w=2\cdot4-2\cdot3=2$ ✓, and the dual value $4-\tfrac12(64+36-96)=2$ equals the primal $\tfrac12w^2=2$ ✓. Because the data enter only through dot products, they can be replaced by a kernel $k(\mathbf x_i,\mathbf x_j)$ to get non-linear boundaries (beyond this lecture).
+* **The dual and the kernel trick** are now worked out in 20.9–20.10 (Murphy §17.3.2 and §17.3.4, Bishop §7.1). Beyond the lecture: other popular kernels (polynomial, string kernels; Murphy §17.1) and how to check that a function is a valid (Mercer) kernel.
 * **SVMs for regression** (Murphy §17.3.10, Bishop §7.1.4 p.339): the $\varepsilon$-insensitive loss. **Multi-class SVMs** (Murphy §17.3.7, Bishop §7.1.3 p.338). **Relevance vector machines** (Bishop §7.2 p.345) as a probabilistic, sparser alternative.
 
 #### ✅ What you must be able to do
@@ -3273,6 +3350,8 @@ Hinge loss is **exactly zero** once a point is safely outside the road, so such 
 * State the hard-margin SVM and the soft-margin SVM, and say what a support vector and $C$ are.
 * Use a Lagrangian on a small equality-constrained problem (set every slope, including $\partial\mathcal L/\partial\lambda$, to zero).
 * Say when slack is needed (overlapping classes) and what $\xi_i>1$ means.
+* Write the dual objective and use $\mathbf w=\sum_i\lambda_iy_i\mathbf x_i$ and $\sum_i\lambda_iy_i=0$ on a two-point example (the slide marks the long derivation as beyond scope: know the result).
+* Explain the kernel trick and what $\gamma$ and $C$ do to the boundary (two-moons figure).
 
 ---
 
@@ -3305,9 +3384,10 @@ While checking every formula against the slides and textbooks we found these. Th
 | L18 slide 7 | Function stays "underneath (or above)" a line | For a convex function the chord lies **above** the curve. |
 | L19 midterm example | Loss drops the $\frac12\theta_2^\top\phi$ term; $\sigma^2$ called "std. dev." | Keep the term (it comes from $\log\sigma$); $\sigma^2$ is the variance. |
 | L20 margin page | "$\mathbf x_i^\top\mathbf w$ quantifies the distance to the decision boundary" | Only proportional. Signed distance $=(\mathbf x^\top\mathbf w-b)/\|\mathbf w\|$. |
-| L20 Lagrangian | Constraint $c\ge0$ but solved as $c=0$ with $\mathcal L=f+\lambda c$ | Fine for an equality constraint. For $c\ge0$: $\mathcal L=f-\lambda c$ with $\lambda\ge0$ and the KKT conditions. |
+| L20 first Lagrangian page | Constraint $c\ge0$ but solved as $c=0$ with $\mathcal L=f+\lambda c$ | Fine for an equality rule. For \"at least\" rules the later page uses $\mathcal L=f-\sum\lambda_ic_i$ with $\lambda_i\ge0$ and min–max. |
 | L20 Lagrangian gradient | Entries written $\partial f/\dots$ | Should be $\partial\mathcal L/\dots$. |
 | L20 soft margin | $C$ is never defined | $C>0$ is the price of slack: large = narrow street, small = wide street. |
+| L20 min–max and dual | $\lambda_i\ge0$ and $\sum_i\lambda_iy_i=0$ are never written | They are part of the problem: $\lambda_i\ge0$ for the min–max, and (D) for the dual. |
 
 (The Complete Study Notes list a few more, including typos in figure captions.)
 

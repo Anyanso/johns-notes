@@ -1159,3 +1159,74 @@ S(READ+r" Counts 0, 1, 2, … per hour, no fixed maximum.",
   r"Read the bars: 14, 27, 27, 18, 9, 4, 1 hours (sum 100). Mean $=\frac{0\cdot14+1\cdot27+2\cdot27+3\cdot18+4\cdot9+5\cdot4+6\cdot1}{100}=\frac{197}{100}=1.97$.",
   r"Check: a Poisson has variance = mean. $\mathbb E[k^2]=\frac{27+108+162+144+100+36}{100}=5.77$, variance $=5.77-1.97^2=1.89\approx1.97$ ✓.",
   r"So $\hat\lambda\approx2$ emails per hour; the right-skewed bars also match the Poisson shape for a small $\lambda$."))
+
+# =====================================================================
+# Lecture 20 update (Nov 30 slides): general Lagrangian, dual, kernels
+# =====================================================================
+q("L12","L",2,r"""<strong>General Lagrangian.</strong> Minimize $w^2$ subject to $c(w)=w-1\ge0$ using $\mathcal L=f-\lambda c$ and $\min_w\max_{\lambda\ge0}\mathcal L$. Explain why the min–max never picks a $w$ that breaks the constraint.""",
+S(r"$\mathcal L(w,\lambda)=w^2-\lambda(w-1)$, with $\lambda\ge0$.",
+  r"If $w<1$: $-\lambda(w-1)>0$ grows without bound as $\lambda\to\infty$, so $\max_\lambda\mathcal L=+\infty$; such a $w$ is never the minimizer.",
+  r"If $w\ge1$: the term $-\lambda(w-1)\le0$, so the best the maximizer can do is $\lambda=0$ (or anything if $w=1$): $\max_\lambda\mathcal L=w^2$.",
+  r"So we minimize $w^2$ over $w\ge1$: $w^*=1$.",
+  r"Stationarity $2w-\lambda=0$ gives $\lambda=2\ge0$ ✓ (the constraint is tight, so its multiplier is positive).",
+  tip=r"For ‘$\ge0$’ constraints use the minus sign and $\lambda_i\ge0$; the earlier $f+\lambda c$ form is for equality constraints."))
+
+q("L13","L",3,r"""<strong>The SVM dual.</strong> Points $x_1=3$ ($y_1=-1$), $x_2=4$ ($y_2=+1$). Write the dual objective $\mathcal L(\boldsymbol\lambda)=-\frac12\sum_{i,j}\lambda_i\lambda_jy_iy_jx_ix_j+\sum_i\lambda_i$, solve it with $\sum_i\lambda_iy_i=0$, and recover $w$ and $b$.""",
+S(r"Table of $y_iy_jx_ix_j$: $(1,1)$: $9$; $(1,2)$ and $(2,1)$: $(-1)(1)(3)(4)=-12$; $(2,2)$: $16$.",
+  r"$\mathcal L=-\tfrac12(9\lambda_1^2-24\lambda_1\lambda_2+16\lambda_2^2)+\lambda_1+\lambda_2$.",
+  r"Condition (D): $-\lambda_1+\lambda_2=0$, so $\lambda_1=\lambda_2=\lambda$ and $\mathcal L=-\tfrac12\lambda^2+2\lambda$.",
+  r"Maximize: $-\lambda+2=0\Rightarrow\lambda=2$ (both $\ge0$ ✓), value $2$.",
+  r"(C): $w=\sum\lambda_iy_ix_i=2(-1)(3)+2(1)(4)=2$. Any support vector: $b=x_2w-y_2=8-1=7$.",
+  r"Check: boundary $wx=b$ at $3.5$, margin $2/w=1$; same as the primal Lagrangian answer in the notes."))
+
+q("L14","L",3,r"""Dual in 2-D: $\mathbf x_1=(0,0)$, $y_1=-1$; $\mathbf x_2=(2,0)$, $y_2=+1$. Solve the dual and give $\mathbf w$, $b$ and the boundary.""",
+S(r"Dot products: every one involving $\mathbf x_1$ is 0; $\mathbf x_2^\top\mathbf x_2=4$. So $\mathcal L=-\tfrac12\lambda_2^2\cdot4+\lambda_1+\lambda_2$.",
+  r"(D): $-\lambda_1+\lambda_2=0\Rightarrow\lambda_1=\lambda_2=\lambda$: $\mathcal L=-2\lambda^2+2\lambda$.",
+  r"Maximize: $-4\lambda+2=0\Rightarrow\lambda=\tfrac12$.",
+  r"$\mathbf w=\tfrac12(-1)(0,0)+\tfrac12(+1)(2,0)=(1,0)$; $b=\mathbf x_2^\top\mathbf w-y_2=2-1=1$.",
+  r"Boundary $x_1=1$, halfway between the points; margin $2/\|\mathbf w\|=2$ = their distance ✓."))
+
+q("L15","L",2,r"""Add $x_3=6$ ($y_3=+1$) to L13. The dual maximizer is $\boldsymbol\lambda^*=(2,2,0)$. Explain why $\lambda_3=0$ and what that means for $\mathbf w$. How do you find $b$ from the dual solution in general?""",
+S(r"$x_3$ is far from the street: $y_3(x_3w-b)=6\cdot2-7=5>1$, so its constraint is not tight.",
+  r"A constraint that is not tight gets multiplier 0 (complementary slackness $\lambda_ic_i=0$).",
+  r"$\mathbf w=\sum\lambda_iy_i\mathbf x_i$ ignores every point with $\lambda_i=0$: only support vectors ($\lambda_i>0$) build the boundary; $w$ stays $2$.",
+  r"For any support vector, $y_i(\mathbf x_i^\top\mathbf w-b)=1$ and $y_i=\pm1$ give $b=\mathbf x_i^\top\mathbf w-y_i$."))
+
+q("L16","L",1,r"""RBF kernel $k(\mathbf x,\mathbf x')=e^{-\gamma\|\mathbf x-\mathbf x'\|^2}$. (a) $\gamma=1$: values at distance 0, 1, 2. (b) $\gamma=0.5$ at distance 2. (c) $\gamma=0.1$ for $(1,2)$ and $(2,4)$. What does a larger $\gamma$ do to the boundary?""",
+S(r"(a) $e^{0}=1$, $e^{-1}=0.368$, $e^{-4}=0.018$.",
+  r"(b) $e^{-0.5\cdot4}=e^{-2}=0.135$.",
+  r"(c) Squared distance $1^2+2^2=5$: $e^{-0.5}=0.607$.",
+  r"Larger $\gamma$: similarity dies off faster, only very close points count, so the boundary can wiggle around individual points (more flexible, risk of over-fitting). Smaller $\gamma$: smoother boundary."))
+
+q("L17","L",2,r"""(a) Why can the dot product in the dual be replaced by a kernel? (b) In the Two Moons figure (RBF, $\gamma\in\{0.1,5\}$, $C\in\{0.001,1000\}$), which setting gives the stiffest boundary and which the most flexible? (c) How do you choose $\gamma$ and $C$?""",
+S(r"(a) The dual uses the data only through $\mathbf x_i^\top\mathbf x_j$; swapping in $k(\mathbf x_i,\mathbf x_j)$ changes the similarity (‘distorts the space’) while the optimization and constraints stay the same, giving a non-linear boundary in $\mathbf x$.",
+  r"(b) Stiffest: $\gamma=0.1$, $C=0.001$ (nearly a straight line, under-fits the interlocking moons).",
+  r"Most flexible: $\gamma=5$, $C=1000$ (follows individual points, over-fitting risk). $\gamma=0.1$, $C=1000$ gives the smooth S-curve that separates the moons well.",
+  r"(c) Both are hyperparameters: grid search over $(\gamma,C)$ with cross-validation (Lecture 10)."))
+
+q("L18","L",2,r"""Kernel prediction $f(\mathbf x)=\sum_i\lambda_i^*y_ik(\mathbf x_i,\mathbf x)-b$. With the L13 solution ($\lambda=(2,2)$, $b=7$) and the linear kernel $k=x_ix$, classify $x=5$. Check against $wx-b$.""",
+S(r"Sum: $2(-1)(3\cdot5)+2(+1)(4\cdot5)=-30+40=10$.",
+  r"$f(5)=10-7=3>0$: class $+1$.",
+  r"Check: $wx-b=2\cdot5-7=3$ ✓ (for the linear kernel the dual prediction is the primal one, by (C)).",
+  r"With an RBF kernel the same formula gives a curved boundary; only support vectors contribute."))
+
+q("N14","N",3,r"""Derive (C) $\mathbf w=\sum_i\lambda_iy_i\mathbf x_i$, (D) $\sum_i\lambda_iy_i=0$ and the dual objective from $\mathcal L=\tfrac12\|\mathbf w\|^2-\sum_i\lambda_i\big(y_i(\mathbf x_i^\top\mathbf w-b)-1\big)$. (The slide marks the full derivation as beyond scope; the result is examinable.)""",
+S(r"$\nabla_{\mathbf w}\mathcal L=\mathbf w-\sum_i\lambda_iy_i\mathbf x_i=\mathbf 0\Rightarrow$ (C).",
+  r"$\partial\mathcal L/\partial b=\sum_i\lambda_iy_i=0\Rightarrow$ (D) (only the $+\lambda_iy_ib$ terms contain $b$).",
+  r"Expand: $\mathcal L=\tfrac12\mathbf w^\top\mathbf w-\sum_i\lambda_iy_i\mathbf x_i^\top\mathbf w+b\sum_i\lambda_iy_i+\sum_i\lambda_i$.",
+  r"By (D) the $b$ term vanishes; by (C) $\sum_i\lambda_iy_i\mathbf x_i^\top\mathbf w=\mathbf w^\top\mathbf w$. So $\mathcal L=-\tfrac12\mathbf w^\top\mathbf w+\sum_i\lambda_i$.",
+  r"Substitute (C) again: $\mathbf w^\top\mathbf w=\sum_i\sum_j\lambda_i\lambda_jy_iy_j\mathbf x_i^\top\mathbf x_j$, giving $\mathcal L(\boldsymbol\lambda)=-\tfrac12\sum_{i,j}\lambda_i\lambda_jy_iy_j\mathbf x_i^\top\mathbf x_j+\sum_i\lambda_i$, maximized with $\lambda_i\ge0$ and (D)."))
+
+# P13: a ring around a blob -> kernel SVM
+r=_rng(13); pts=[];lab=[]
+for _ in range(30):
+    a=r.uniform(0,2*math.pi); rad=r.uniform(0,1.1); pts.append((rad*math.cos(a),rad*math.sin(a))); lab.append(0)
+for _ in range(40):
+    a=r.uniform(0,2*math.pi); rad=r.uniform(2.2,3.0); pts.append((rad*math.cos(a),rad*math.sin(a))); lab.append(1)
+q("P13","P",2, scatter_classes(pts,lab,"feature x1","feature x2","Figure P13",(-3.5,3.5),(-3.5,3.5),["y = −1","y = +1"]) +
+r"""<p>Can a linear SVM (or logistic regression) separate these two classes? What would you use instead, and which hyperparameters would you tune?</p>""",
+S(r"One class sits in the middle, the other forms a ring around it: no straight line can separate them.",
+  r"A linear SVM or logistic regression on $(x_1,x_2)$ would therefore fail.",
+  r"Use the kernel trick: an SVM with an RBF kernel $e^{-\gamma\|\mathbf x_i-\mathbf x_j\|^2}$ can draw a closed curve around the inner class.",
+  r"(Alternatively add the feature $x_1^2+x_2^2$: in that feature the classes split with one threshold.)",
+  r"Tune $\gamma$ and $C$ by cross-validation: too small gives a stiff boundary, too large wraps individual points."))

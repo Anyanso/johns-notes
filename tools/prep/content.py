@@ -181,14 +181,16 @@ TOPICS = [
   ["The handwritten page drops the $\\frac12\\boldsymbol\\theta_2^\\top\\boldsymbol\\phi$ term. Keep it."],
   "Lecture 19 (midterm example and supplement); Murphy §13.2.4.4 p.433.", "A3, A6, A10"),
  (r"t13",r"Support vector machines and constraints",r"L20",r"High",
-  r"New since the midterm. Expect margin and distance calculations, the constrained problem, a small Lagrangian, and slack/hinge reasoning.",
+  r"New since the midterm (updated Nov 30). Expect margin and distance calculations, the constrained problem, Lagrangians (equality and min–max), the dual result, slack/hinge reasoning and the kernel trick.",
   [r"Projection $\mathbf a^\top\mathbf b=\|\mathbf a\|\|\mathbf b\|\cos\theta$; boundary $\mathbf x^\top\mathbf w=b$; signed distance $(\mathbf x^\top\mathbf w-b)/\|\mathbf w\|$; margin $2/\|\mathbf w\|$.",
    r"One constraint for both classes: $y_i(\mathbf x_i^\top\mathbf w-b)\ge1$ with $y_i\in\{-1,+1\}$; support vectors sit on the curbs.",
    r"Hard margin: $\min\tfrac12\|\mathbf w\|^2$ subject to the constraints. Lagrangian $\mathcal L=f+\lambda c$: set every partial, including $\partial\mathcal L/\partial\lambda$, to 0; KKT for inequalities.",
-   r"Soft margin: $\min\tfrac12\|\mathbf w\|^2+C\sum\xi_i$; $\xi_i=\max(0,1-m_i)$ is the hinge loss; the role of $C$; SVM versus logistic regression."],
-  [r"$d=\frac2{\|\mathbf w\|}$",r"$y_i(\mathbf x_i^\top\mathbf w-b)\ge1-\xi_i,\ \xi_i\ge0$",r"$\xi_i=\max(0,1-y_i(\mathbf x_i^\top\mathbf w-b))$"],
-  [r"The lecture writes $\mathbf x^\top\mathbf w-b$ (minus $b$); the textbooks write $\mathbf w^\top\mathbf x+b$.",r"$\xi_i>1$ means misclassified; $0<\xi_i\le1$ means inside the street but correct.",r"Large $C$ = narrow street (variance); small $C$ = wide street (bias)."],
-  r"Lecture 20; Murphy §17.3 (SVMs), §8.5 (constrained optimization); Bishop §7.1 p.326, §7.1.1 p.331, Appendix E p.707.", r"L1–L11, N9"),
+   r"Soft margin: $\min\tfrac12\|\mathbf w\|^2+C\sum\xi_i$; $\xi_i=\max(0,1-m_i)$ is the hinge loss; the role of $C$; SVM versus logistic regression.",
+   r"Several $\ge0$ constraints: $\mathcal L=f-\sum_i\lambda_ic_i$, $\lambda_i\ge0$, $\min_{\mathbf w}\max_{\boldsymbol\lambda}\mathcal L$. SVM dual: $\mathbf w=\sum_i\lambda_iy_i\mathbf x_i$ (C), $\sum_i\lambda_iy_i=0$ (D), maximize $-\frac12\sum_{i,j}\lambda_i\lambda_jy_iy_j\mathbf x_i^\top\mathbf x_j+\sum_i\lambda_i$; support vectors have $\lambda_i>0$; $b=\mathbf x_i^\top\mathbf w-y_i$.",
+   r"Kernel trick: replace $\mathbf x_i^\top\mathbf x_j$ by $k(\mathbf x_i,\mathbf x_j)$, e.g. RBF $e^{-\gamma\|\mathbf x_i-\mathbf x_j\|^2}$; larger $\gamma$ and larger $C$ give a more flexible boundary (Two Moons figure)."],
+  [r"$d=\frac2{\|\mathbf w\|}$",r"$y_i(\mathbf x_i^\top\mathbf w-b)\ge1-\xi_i,\ \xi_i\ge0$",r"$\xi_i=\max(0,1-y_i(\mathbf x_i^\top\mathbf w-b))$",r"$\mathbf w=\sum_i\lambda_iy_i\mathbf x_i,\ \sum_i\lambda_iy_i=0$",r"$k(\mathbf x_i,\mathbf x_j)=e^{-\gamma\|\mathbf x_i-\mathbf x_j\|^2}$"],
+  [r"The lecture writes $\mathbf x^\top\mathbf w-b$ (minus $b$); the textbooks write $\mathbf w^\top\mathbf x+b$.",r"For ‘$\ge0$’ constraints use $f-\sum\lambda_ic_i$ with $\lambda_i\ge0$; the dual also needs $\sum\lambda_iy_i=0$ (the slides omit these conditions).",r"$\xi_i>1$ means misclassified; $0<\xi_i\le1$ means inside the street but correct.",r"Large $C$ = narrow street (variance); small $C$ = wide street (bias)."],
+  r"Lecture 20; Murphy §17.3 (SVMs), §8.5 (constrained optimization); Bishop §7.1 p.326, §7.1.1 p.331, Appendix E p.707.", r"L1–L18, N9, N14, P11, P13"),
 ]
 
 # ---------------- Questions ----------------
@@ -225,7 +227,7 @@ MOCK_MC = [
  (r"<code>X</code> has shape $(50,4)$. The shape of <code>X.T @ X</code> is", [r"$(50,50)$",r"$(4,4)$",r"$(4,50)$","an error"], 1, r"$(4,50)@(50,4)\to(4,4)$."),
  (r"TP $=30$, FP $=10$, FN $=20$. Precision is", ["0.6","0.75","0.5","0.4"], 1, r"$30/(30+10)$."),
  (r"10-fold cross-validation on 200 points trains each model on", ["20 points","100 points","180 points","200 points"], 2, r"$9/10$ of the data."),
- (r"Dropout with drop probability $0.2$. At test time the activations are multiplied by", ["0.2","0.8","1.25","1"], 1, "The keep probability $1-p$."),
+ (r"An RBF kernel $e^{-\gamma\|\mathbf x-\mathbf x'\|^2}$ with $\gamma=1$ gives, for two points at distance 2,", ["0.135","0.368","0.018","0.5"], 2, r"$e^{-1\cdot2^2}=e^{-4}=0.018$."),
  (r"softmax$(0,0)$ equals", [r"$(0,0)$",r"$(1,0)$",r"$(0.5,0.5)$",r"$(1,1)$"], 2, r"$e^0/(e^0+e^0)$ for each."),
 ]
 
@@ -256,10 +258,10 @@ MOCK_LONG = [
 <li>(d) $\mathbf w=(1,3)-0.1(2,2)=(0.8,2.8)$; $c=-1-0.2=-1.2$.</li></ol>
 <p><em>Marking:</em> −2 if the ReLU derivative is ignored; −1 per arithmetic slip.</p>"""),
  ("Long answer 4 (17 marks): support vector machine",
-  r"""Negative points $(0,0),(1,0)$; positive points $(2,1),(3,2)$; rule $\mathbf x^\top\mathbf w-b$ with $\mathbf w=(1,1)$, $b=2$. (a) Check every hard-margin constraint and name the support vectors (5). (b) Give the margin and the signed distance of $(3,2)$ (3). (c) Explain why no other line has a wider margin for these points (3). (d) Two new positive points arrive: $(1.5,1)$ and $(0.5,0.5)$. Compute their slacks and the soft-margin objective with $C=1$; say which is misclassified (6).""",
+  r"""Negative points $(0,0),(1,0)$; positive points $(2,1),(3,2)$; rule $\mathbf x^\top\mathbf w-b$ with $\mathbf w=(1,1)$, $b=2$. (a) Check every hard-margin constraint and name the support vectors (5). (b) Give the margin and the signed distance of $(3,2)$ (3). (c) Write the SVM Lagrangian and state the two conditions that $\nabla_{\mathbf w}\mathcal L=\mathbf 0$ and $\partial\mathcal L/\partial b=0$ give. Which multipliers are zero here? (3) (d) Two new positive points arrive: $(1.5,1)$ and $(0.5,0.5)$. Compute their slacks and the soft-margin objective with $C=1$; say which is misclassified (6).""",
   r"""<ol class="steps"><li>(a) $m=y(\mathbf x^\top\mathbf w-b)$: $(0,0)$: $-(0-2)=2$; $(1,0)$: $-(1-2)=1$; $(2,1)$: $3-2=1$; $(3,2)$: $5-2=3$. All $\ge1$ ✓. Support vectors (on the curbs): $(1,0)$ and $(2,1)$.</li>
 <li>(b) $\|\mathbf w\|=\sqrt2$; margin $2/\sqrt2=1.414$. Signed distance of $(3,2)$: $3/\sqrt2=2.12$.</li>
-<li>(c) The closest opposite points $(1,0)$ and $(2,1)$ are $\sqrt2$ apart along the direction $(1,1)$, and the street already has that width; no street can be wider than the gap between the classes.</li>
+<li>(c) $\mathcal L=\tfrac12\|\mathbf w\|^2-\sum_i\lambda_i\big(y_i(\mathbf x_i^\top\mathbf w-b)-1\big)$ with $\lambda_i\ge0$. Conditions: $\mathbf w=\sum_i\lambda_iy_i\mathbf x_i$ and $\sum_i\lambda_iy_i=0$. Only the support vectors $(1,0)$ and $(2,1)$ have $\lambda_i>0$; $(0,0)$ and $(3,2)$ have $\lambda_i=0$. (Check: $\lambda=1$ for both gives $\mathbf w=-(1,0)+(2,1)=(1,1)$ ✓.)</li>
 <li>(d) $(1.5,1)$: $m=2.5-2=0.5$, $\xi=0.5$ (inside the street, correct). $(0.5,0.5)$: $m=1-2=-1$, $\xi=2$ (wrong side: misclassified).</li>
 <li>Objective $\tfrac12\|\mathbf w\|^2+C\sum\xi=\tfrac12\cdot2+(0.5+2)=3.5$ (the original points have $\xi=0$).</li></ol>
 <p><em>Marking:</em> −2 if labels are used as 0/1 instead of ±1; −1 for a missing $\tfrac12$.</p>"""),
@@ -338,7 +340,9 @@ LESSONS = {
 <p>The handwritten solution leaves out the first term. It must stay because it depends on $\boldsymbol\theta_2$; without it the variance grows without limit. The same method works for any distribution on the sheet.</p>""",
 "t13": r"""<p>Labels are $y\in\{-1,+1\}$ and the score is $\mathbf x^\top\mathbf w-b$. The <strong>decision boundary</strong> is $\mathbf x^\top\mathbf w=b$, the two <strong>curbs</strong> are $\mathbf x^\top\mathbf w=b\pm1$, and the <strong>signed distance</strong> of a point is $(\mathbf x^\top\mathbf w-b)/\|\mathbf w\|$ (the projection idea: $\mathbf a^\top\mathbf b/\|\mathbf b\|$ is the shadow of $\mathbf a$ on $\mathbf b$). The street is $d=2/\|\mathbf w\|$ wide, so <em>a wider street means a smaller $\|\mathbf w\|$</em>.</p>
 <p><strong>Hard-margin SVM:</strong> $\min\tfrac12\|\mathbf w\|^2$ such that $y_i(\mathbf x_i^\top\mathbf w-b)\ge1$ for all $i$. Points with equality are the <strong>support vectors</strong>; only they fix the line. <em>Example:</em> 1-D points $3$ (fail) and $4$ (pass) give $w=2$, $b=7$, boundary $3.5$, margin $1$.</p>
-<p><strong>Constraints</strong> are handled with a <strong>Lagrangian</strong> $\mathcal L=f+\lambda c$: set $\nabla_{\boldsymbol\theta}\mathcal L=\mathbf 0$ and $\partial\mathcal L/\partial\lambda=c=0$ (equality case; inequalities use $\lambda\ge0$ and KKT). If the classes overlap the hard problem has no solution, so add <strong>slack</strong>: $\min\tfrac12\|\mathbf w\|^2+C\sum\xi_i$ with $y_i(\mathbf x_i^\top\mathbf w-b)\ge1-\xi_i$, $\xi_i\ge0$. At the optimum $\xi_i=\max(0,1-m_i)$, the <strong>hinge loss</strong>: regularizer + loss, like ridge with $\lambda=1/(2C)$. Large $C$: narrow street, few violations; small $C$: wide street.</p>""",
+<p><strong>Constraints</strong> are handled with a <strong>Lagrangian</strong> $\mathcal L=f+\lambda c$: set $\nabla_{\boldsymbol\theta}\mathcal L=\mathbf 0$ and $\partial\mathcal L/\partial\lambda=c=0$ (equality case; inequalities use $\lambda\ge0$ and KKT). If the classes overlap the hard problem has no solution, so add <strong>slack</strong>: $\min\tfrac12\|\mathbf w\|^2+C\sum\xi_i$ with $y_i(\mathbf x_i^\top\mathbf w-b)\ge1-\xi_i$, $\xi_i\ge0$. At the optimum $\xi_i=\max(0,1-m_i)$, the <strong>hinge loss</strong>: regularizer + loss, like ridge with $\lambda=1/(2C)$. Large $C$: narrow street, few violations; small $C$: wide street.</p>
+<p><strong>Several constraints and the dual (Nov 30 pages):</strong> for $c_i\ge0$ write $\mathcal L=f-\sum_i\lambda_ic_i$ with $\lambda_i\ge0$ and solve $\min_{\mathbf w}\max_{\boldsymbol\lambda}\mathcal L$: breaking a constraint lets $\lambda_i\to\infty$, so it is never chosen. For the SVM, setting $\nabla_{\mathbf w}\mathcal L=\mathbf 0$ and $\partial\mathcal L/\partial b=0$ gives $\mathbf w=\sum_i\lambda_iy_i\mathbf x_i$ and $\sum_i\lambda_iy_i=0$; substituting back leaves the <strong>dual</strong> $\max_{\boldsymbol\lambda}-\frac12\sum_{i,j}\lambda_i\lambda_jy_iy_j\mathbf x_i^\top\mathbf x_j+\sum_i\lambda_i$. <em>Example:</em> $x=3\,(-1)$, $4\,(+1)$ gives $\lambda=(2,2)$, $w=2$, $b=7$. The slide marks the derivation as beyond scope; know the result.</p>
+<p><strong>Kernel trick:</strong> the dual sees the data only through $\mathbf x_i^\top\mathbf x_j$, so replace it by a kernel $k(\mathbf x_i,\mathbf x_j)$, e.g. the RBF $e^{-\gamma\|\mathbf x_i-\mathbf x_j\|^2}$ ($\gamma=1$: distance 1 → 0.368, distance 2 → 0.018). The boundary becomes curved; $\gamma$ and $C$ both control flexibility and are chosen by cross-validation (the Two Moons figure).</p>""",
 }
 
 MEMORIZE = [
@@ -358,7 +362,8 @@ MEMORIZE = [
   r"Markov chain: distribution after $t$ steps $=$ start $\cdot\mathbf A^t$; marginal $p(y)=\sum_hp(y|h)p(h)$; RNN $\mathbf h_t=b(\mathbf W_{xh}\mathbf x_t+\mathbf W_{hh}\mathbf h_{t-1})$.",
   r"Attention $\text{softmax}(\mathbf q^\top\mathbf k_i/\sqrt d)$, output $\sum_ip_i\mathbf v_i$; perplexity $=\exp(\text{mean NLL})$; LLM $=$ maximum likelihood.",
   r"SVM: margin $2/\|\mathbf w\|$, signed distance $(\mathbf x^\top\mathbf w-b)/\|\mathbf w\|$, constraint $y_i(\mathbf x_i^\top\mathbf w-b)\ge1$, soft margin $\tfrac12\|\mathbf w\|^2+C\sum\xi_i$, hinge $\max(0,1-m)$.",
-  r"Lagrangian $\mathcal L=f+\lambda c$; set every partial (including $\partial\mathcal L/\partial\lambda$) to 0.",
+  r"Lagrangian $\mathcal L=f+\lambda c$ (equality: set every partial, including $\partial\mathcal L/\partial\lambda$, to 0); for $c_i\ge0$: $\mathcal L=f-\sum\lambda_ic_i$, $\lambda_i\ge0$, $\min_{\mathbf w}\max_{\boldsymbol\lambda}$.",
+  r"SVM dual: $\mathbf w=\sum\lambda_iy_i\mathbf x_i$, $\sum\lambda_iy_i=0$, $\max-\tfrac12\sum_{i,j}\lambda_i\lambda_jy_iy_j\mathbf x_i^\top\mathbf x_j+\sum\lambda_i$; $b=\mathbf x_i^\top\mathbf w-y_i$; RBF $e^{-\gamma\|\mathbf x_i-\mathbf x_j\|^2}$.",
  ]),
  ("Probably provided (if the final gives a sheet like the midterm’s): do not memorize", [
   "The seven distributions (Normal, Bernoulli, Beta, Categorical, Binomial, Poisson, Weibull) with their supports, PMF/PDF and parameters.",
