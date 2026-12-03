@@ -203,6 +203,22 @@ footer{margin-top:40px;color:var(--muted);font-size:.88rem;border-top:1px solid 
 <section class="blk" id="recipe"><h2>The answer template</h2>
 <p class="sub">Almost every derivation question is these six steps. Learn them in order and write them on paper with these headings.</p>
 <div class="tpl"><ol><!--STEPS--></ol></div>
+<h3 style="margin:18px 0 4px;font-size:1.15rem">The model families at a glance</h3>
+<p class="sub" style="margin:0 0 6px">Linear, logistic, softmax and Poisson regression are <strong>model families</strong>: one fixed form with adjustable $\boldsymbol\theta$. Training picks $\boldsymbol\theta$ and gives one fitted model. The task <em>category</em> (regression or classification) is decided by the label.</p>
+<div style="overflow-x:auto"><table class="wt" style="min-width:520px">
+<thead><tr><th>Level</th><th>Example</th></tr></thead><tbody>
+<tr><td>Category (task type, decided by the label)</td><td><strong>regression</strong> (predict a number) or <strong>classification</strong> (predict a class)</td></tr>
+<tr><td>Model family</td><td>linear regression, logistic regression, softmax regression, Poisson regression</td></tr>
+<tr><td>Fitted model</td><td>logistic regression with $\boldsymbol\theta=(-3,1)$ (F4)</td></tr>
+</tbody></table></div>
+<div style="overflow-x:auto"><table class="wt" style="min-width:640px">
+<thead><tr><th>Model</th><th>Label $y$</th><th>Distribution</th><th>Activation</th><th>Loss</th><th>Category</th></tr></thead><tbody>
+<tr><td>Linear regression</td><td>real number</td><td>Normal</td><td>identity: $\mu=\boldsymbol\theta^\top\boldsymbol\phi$</td><td>squared error</td><td>regression</td></tr>
+<tr><td>Logistic regression</td><td>0 or 1</td><td>Bernoulli</td><td>sigmoid: $p=\sigma(\boldsymbol\theta^\top\boldsymbol\phi)$</td><td>binary cross-entropy</td><td>classification (2 classes)</td></tr>
+<tr><td>Softmax regression</td><td>one of $C$ classes</td><td>Categorical</td><td>softmax: $\mathbf p=\text{softmax}(\boldsymbol\Theta\boldsymbol\phi)$</td><td>cross-entropy</td><td>classification ($C$ classes)</td></tr>
+<tr><td>Poisson regression (A2)</td><td>count</td><td>Poisson</td><td>exp: $\lambda=e^{\boldsymbol\theta^\top\boldsymbol\phi}$</td><td>Poisson NLL</td><td>regression (counts)</td></tr>
+</tbody></table></div>
+<p style="margin:6px 0 0"><strong>Watch the names:</strong> logistic and softmax regression are <em>classification</em> models despite the word ‘regression’. <strong>What they share:</strong> a linear score $\boldsymbol\theta^\top\boldsymbol\phi(x)$, an activation that keeps the parameter in its allowed range, and a distribution for $y$, with the loss = negative log-likelihood. This family is called <strong>generalized linear models (GLMs)</strong>. They differ only in the assumption about the label, which is why step 1 is ‘pick the distribution’.</p>
 <h3 style="margin:18px 0 0;font-size:1.15rem">Worked example: counts, as in Assignment 2</h3>
 <div class="worked"><!--WORKED--></div>
 <div class="teams" style="margin-top:12px"><h4 style="margin:10px 0 4px;font-size:1rem">Ten mistakes that cost marks</h4><!--MISTAKES--></div>
